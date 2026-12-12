@@ -235,6 +235,7 @@ in
         provision.datasources.settings.datasources = map (host: {
           name = "Prometheus";
           type = "prometheus";
+          isDefault = true;
           url = "http://${host}:9090";
         }) (services.getHostsByTag "prometheus");
       };
