@@ -228,23 +228,7 @@ let
         infra.ingress.${name} = {
           url = cfg.url;
           proxyTo = map (ip: "http://${ip}:${toString app.port}") (services.getVpnIpsByTag tag);
-          # Sonarr peut tronquer les réponses avec Connection: close via le VPN.
-          routes.main.nginx = lib.mkIf (name == "sonarr") {
-            proxyWebsockets = false;
-            extraConfig = ''
-              proxy_http_version 1.1;
-              proxy_set_header Upgrade $http_upgrade;
-              proxy_set_header Connection $sonarr_connection;
-            '';
-          };
         };
-
-        services.nginx.appendHttpConfig = lib.mkIf (name == "sonarr" && services.hasTag "web-server") ''
-          map $http_upgrade $sonarr_connection {
-            default upgrade;
-            "" keep-alive;
-          }
-        '';
       })
     ];
 in

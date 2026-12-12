@@ -145,11 +145,17 @@ let
     let
       scheme = if r.schemes == [ ] then "http" else lib.head r.schemes;
       sslExtra = lib.optionalString (r.backends != [ ] && scheme == "https") "proxy_ssl_verify off;\n";
-      extra = sslExtra + (r.route.nginx.extraConfig or "");
+      # proxyWebsockets envoie Connection: close hors WebSocket, ce qui peut
+      # tronquer les réponses des applications derrière le VPN.
+      proxyHeaders = lib.optionalString (r.backends != [ ]) ''
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $ingress_connection;
+      '';
+      extra = proxyHeaders + sslExtra + (r.route.nginx.extraConfig or "");
     in
     lib.optionalAttrs (r.backends != [ ]) {
       proxyPass = "${scheme}://${r.upstreamName}${lib.optionalString (r.route.forwardPath == "strip-prefix") "/"}";
-      proxyWebsockets = true;
     }
     // builtins.removeAttrs r.route.nginx [ "extraConfig" ]
     // lib.optionalAttrs (extra != "") { extraConfig = extra; };
@@ -208,6 +214,11 @@ in
         serverTokens = false;
 
         appendHttpConfig = ''
+          map $http_upgrade $ingress_connection {
+            default upgrade;
+            "" keep-alive;
+          }
+
           vhost_traffic_status_zone;
           vhost_traffic_status_histogram_buckets 0.005 0.01 0.05 0.1 0.5 1 5 10;
         '';
