@@ -1499,10 +1499,15 @@ in
     assert c.services.oauth2-proxy.extraConfig."oidc-groups-claim" == "sso_groups";
     assert lib.hasInfix "auth_request /_ssoproxy/auth" qbtVhost.extraConfig;
     assert joalWebsocket.proxyPass == "http://ig-joal-websocket";
-    assert joalWebsocket.proxyWebsockets;
+    assert lib.all (
+      location:
+      !location.proxyWebsockets
+      && lib.hasInfix "proxy_http_version 1.1;" location.extraConfig
+      && lib.hasInfix "proxy_set_header Upgrade $http_upgrade;" location.extraConfig
+      && lib.hasInfix "proxy_set_header Connection $ingress_connection;" location.extraConfig
+    ) [ joalWebsocket joalWebui ];
     assert joalBootstrap.proxyPass == "http://ig-joal-bootstrap";
     assert joalWebui.proxyPass == "http://ig-joal-webui";
-    assert joalWebui.proxyWebsockets;
     assert lib.hasInfix "crossorigin=\"use-credentials\"" joalWebui.extraConfig;
     assert lib.hasInfix "bootstrap.js" joalWebui.extraConfig;
     assert lib.hasInfix "allowed_groups=qbittorrent_users"
