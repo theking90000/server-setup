@@ -35,7 +35,7 @@ let
       # Native exports reset Hiqlite's Raft metadata for restoration. Back up
       # these SQLite files rather than copying the live database and WAL.
       backup_cron = "0 30 * * * * *";
-      backup_keep_days_local = 3;
+      backup_keep_for_local = "3d";
     };
     database.hiqlite = true;
     email.rauthy_admin_email = if cfg.adminEmail == null then "" else cfg.adminEmail;
