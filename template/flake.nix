@@ -69,7 +69,7 @@
 
         # Initial state version for machines created from this template. Never
         # advance it in an existing private repository.
-        system.stateVersion = "26.05";
+        system.stateVersion = "26.11";
 
         deployment = {
           targetHost = node.publicIp;

@@ -2,7 +2,8 @@
   description = "Server-Setup Configuration";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    # Dernière branche compatible avec les postes Intel (x86_64-darwin).
     nixpkgs-darwin.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
     colmena.url = "github:zhaofengli/colmena";
     sops-nix = {
