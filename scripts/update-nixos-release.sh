@@ -60,7 +60,6 @@ fi
 if [ "$CURRENT" != "$TARGET" ]; then
     sed -i -E \
         -e "s#nixos-[0-9]{2}\.(05|11)#nixos-$TARGET#g" \
-        -e "s#nixpkgs-[0-9]{2}\.(05|11)-darwin#nixpkgs-$TARGET-darwin#g" \
         flake.nix
     sed -i -E "s#nixos-[0-9]{2}\.(05|11)#nixos-$TARGET#g" \
         scripts/infect.sh scripts/test-infect.sh

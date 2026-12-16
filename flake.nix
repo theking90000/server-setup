@@ -41,8 +41,29 @@
         ];
       };
 
-      # On exporte tes fonctions utilitaires (ops.nix, services.nix)
-      # lib = import ./nixos/lib;
+      # Garder le noyau et le firmware du cache Pi avec les paquets de la flotte.
+      lib.raspberryPiOverlays = nixos-raspberrypi:
+        let
+          pi = nixos-raspberrypi.legacyPackages.aarch64-linux;
+        in
+        [
+          nixos-raspberrypi.overlays.bootloader
+          nixos-raspberrypi.overlays.vendor-pkgs
+          (_: _: {
+            inherit (pi)
+              linuxAndFirmware linux_rpi5 raspberrypifw raspberrypiWirelessFirmware
+              raspberrypi-eeprom raspberrypi-utils;
+            # NixOS 26.11 attend ces métadonnées après son override du noyau 26.05.
+            linuxPackages_rpi5 = pi.linuxPackages_rpi5.extend (_: prev: {
+              kernel = prev.kernel // {
+                override = args: (prev.kernel.override args) // {
+                  target = "Image";
+                  buildDTBs = true;
+                };
+              };
+            });
+          })
+        ];
 
       # On package ton script d'infection pour pouvoir le lancer n'importe où
       # Support multi-architecture (Linux & macOS)

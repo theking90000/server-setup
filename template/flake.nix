@@ -11,7 +11,7 @@
     # nixos-raspberrypi.cachix.org n'a que les builds faits contre LEUR
     # nixpkgs lockée. Suivre la nôtre changerait les hashs → recompilation
     # du kernel sur les Pi.
-    nixos-raspberrypi.url = "github:nixos-26.05/nixos-raspberrypi/main";
+    nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/main";
   };
 
   outputs =
@@ -47,12 +47,6 @@
           # Substituter nixos-raspberrypi.cachix.org sur le noeud lui-même
           # (nécessaire avec buildOnTarget = true).
           nixos-raspberrypi.nixosModules.trusted-nix-caches
-          # La nixpkgs des Pi (lock de nixos-raspberrypi) est plus ancienne
-          # que celle de l'infra, or les modules infra référencent les options
-          # kanidm récentes (services.kanidm.server/client). On substitue donc
-          # le module kanidm par celui de la nixpkgs infra.
-          { disabledModules = [ "services/security/kanidm.nix" ]; }
-          "${nixpkgs}/nixos/modules/services/security/kanidm.nix"
         ];
 
         infra.nodeName = name;
@@ -96,18 +90,9 @@
             let
               isPi = builtins.elem "raspberry-pi" node.tags;
             in
-            # Les Pi utilisent la nixpkgs lockée par nixos-raspberrypi pour
-            # profiter de son cache binaire (kernel vendor pré-compilé).
-            import (if isPi then nixos-raspberrypi.inputs.nixpkgs else nixpkgs) {
+            import nixpkgs {
               system = if isPi then "aarch64-linux" else "x86_64-linux";
-              overlays =
-                lib.optionals isPi [
-                  nixos-raspberrypi.overlays.bootloader
-                  nixos-raspberrypi.overlays.vendor-kernel
-                  nixos-raspberrypi.overlays.vendor-firmware
-                  nixos-raspberrypi.overlays.kernel-and-firmware
-                  nixos-raspberrypi.overlays.vendor-pkgs
-                ];
+              overlays = lib.optionals isPi (infra.lib.raspberryPiOverlays nixos-raspberrypi);
             }
           ) nodesData.nodes;
 
