@@ -146,16 +146,20 @@ let
           environmentFiles = [ config.sops.templates."${name}.env".path ];
         };
 
-        systemd.services.${name}.serviceConfig = {
-          # Import : écriture dans la médiathèque et purge du dossier de
-          # téléchargement, tous deux partagés via le groupe media.
-          SupplementaryGroups = [ mediaCfg.name ];
-          # nixpkgs durcit l'unité avec UMask=0022 et PrivateUsers : le
-          # premier écrit des fichiers non modifiables par le groupe, le
-          # second place le service dans un user namespace où le GID media
-          # n'est pas mappé. Les deux annulent le partage de fichiers.
-          UMask = lib.mkForce "0002";
-          PrivateUsers = lib.mkForce false;
+        systemd.services.${name} = {
+          # Certains indexeurs ferment la connexion HTTP/2 de .NET avec COMPRESSION_ERROR.
+          environment.DOTNET_SYSTEM_NET_HTTP_SOCKETSHTTPHANDLER_HTTP2SUPPORT = "0";
+          serviceConfig = {
+            # Import : écriture dans la médiathèque et purge du dossier de
+            # téléchargement, tous deux partagés via le groupe media.
+            SupplementaryGroups = [ mediaCfg.name ];
+            # nixpkgs durcit l'unité avec UMask=0022 et PrivateUsers : le
+            # premier écrit des fichiers non modifiables par le groupe, le
+            # second place le service dans un user namespace où le GID media
+            # n'est pas mappé. Les deux annulent le partage de fichiers.
+            UMask = lib.mkForce "0002";
+            PrivateUsers = lib.mkForce false;
+          };
         };
 
         # L'exporteur tourne sur le nœud de l'application et l'interroge par
