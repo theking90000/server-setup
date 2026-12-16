@@ -28,8 +28,8 @@ let
   localUrl = "http://127.0.0.1:${toString port}";
   jellarrWaitReady = pkgs.writeShellScript "jellarr-wait-ready" ''
     for _ in $(${pkgs.coreutils}/bin/seq 1 120); do
-      if ${pkgs.curl}/bin/curl --fail --silent --output /dev/null \
-        --header "X-Emby-Token: $JELLARR_API_KEY" \
+      if printf 'Authorization: MediaBrowser Token="%s"\n' "$JELLARR_API_KEY" | \
+        ${pkgs.curl}/bin/curl --fail --silent --output /dev/null --header @- \
         ${localUrl}/System/Configuration; then
         exit 0
       fi
