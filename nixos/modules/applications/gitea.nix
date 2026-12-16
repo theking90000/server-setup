@@ -67,9 +67,7 @@ in
           server = {
             HTTP_PORT = port;
             HTTP_ADDR = services.getVpnIp;
-          }
-          // lib.optionalAttrs (cfg.url != null) {
-            ROOT_URL = cfg.url;
+            ROOT_URL = if cfg.url != null then cfg.url else "http://${services.getVpnIp}:${toString port}/";
           };
 
           metrics = {
