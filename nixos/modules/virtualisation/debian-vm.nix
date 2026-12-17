@@ -131,7 +131,7 @@ in
         wants = [ "network-online.target" "libvirt-guests.service" ];
         after = [ "network-online.target" "libvirtd.service" "libvirt-guests.service" ];
         requires = [ "libvirtd.service" ];
-        path = [ pkgs.libvirt config.virtualisation.libvirtd.qemu.package ];
+        path = [ pkgs.libvirt pkgs.gnused config.virtualisation.libvirtd.qemu.package ];
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = true;
@@ -140,8 +140,8 @@ in
         script = ''
           set -euo pipefail
           disk=${disk}
+          install -d -m 0710 -g qemu-libvirtd "$(dirname "$disk")"
           if [[ ! -e "$disk" ]]; then
-            mkdir -p "$(dirname "$disk")"
             tmp=$(mktemp "$disk.XXXXXX")
             trap 'rm -f "$tmp"' EXIT
             cp --reflink=auto ${image} "$tmp"
@@ -151,7 +151,12 @@ in
             mv "$tmp" "$disk"
           fi
           export LIBVIRT_DEFAULT_URI=qemu:///system
-          virsh define ${domain}
+          # Sans UUID, libvirt interprète chaque définition comme un nouveau domaine.
+          if uuid=$(virsh domuuid ${cfg.name} 2>/dev/null); then
+            sed "/<name>/a <uuid>$uuid</uuid>" ${domain} | virsh define /dev/stdin
+          else
+            virsh define ${domain}
+          fi
           active=$(virsh list --name)
           if ! grep -Fxq '${cfg.name}' <<< "$active"; then
             virsh start ${cfg.name}
