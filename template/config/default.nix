@@ -23,6 +23,7 @@
     ./sonarr-silly/sonarr-silly.nix
     ./synapse/synapse.nix
     ./transmission-silly/transmission-silly.nix
+    ./vm/vm.nix
     ./www/www.nix
   ];
 }

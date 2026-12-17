@@ -1,0 +1,3 @@
+{
+  imports = [ ./debian-vm.nix ];
+}

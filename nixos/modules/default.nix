@@ -33,6 +33,7 @@
     ./monitoring
     ./network
     ./security
+    ./virtualisation
     ./web
   ];
 
